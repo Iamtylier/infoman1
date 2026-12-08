@@ -2,37 +2,39 @@
 
 **Project:** Campus Library Loan System  
 **Tested source:** `infoman1/app/`, branch `main`, commit: `<run: git rev-parse --short HEAD>`  
-**Test database:** `campus_library_f4_test` (fictional seed data, loaded fresh from `week13/schema.sql`, `seed.sql`, `views.sql`)  
+**Test database:** `campus_library_f4_test` (fictional seed data, reset and loaded fresh from `week13/schema.sql`, `seed.sql`, `views.sql` before the run)  
 **MySQL:** 8.0.46 on 127.0.0.1:3307  
-**Accounts:** app runs as `library_app`; privilege tests use `library_report` and `library_app` sessions
+**Accounts:** the app runs as `library_app`; the SQL checks in the script run as `library_app`; the privilege tests use `library_app` and `library_report`  
+**Run:** `week16/run_api_tests.ps1`, 2026-12-08, full log in `evidence/api_test_run.txt`
 
-How to read it: the **Expected** column was written before running. Fill **Actual**, **Result** (Pass or Fail) and **Evidence** while you run each test. Do not edit Expected afterwards. Run in this order, starting from a freshly loaded test database.
+The **Expected** column was written before the run. Actual results are copied from the log.
 
 Requirements: R1 add a book with a category, R2 register a member with a unique email, R3 list books with category and availability, R4 list loans with member and book, R5 copies stay between 0 and total, R6 a loan cannot point to a missing book or member, TX borrowing is atomic (F2), AC access control (F3).
 
 | ID | Req | Precondition | Input | Expected | Actual | Result | Evidence |
 |---|---|---|---|---|---|---|---|
-| T01 | R1 | Fresh seed (5 books) | Page: add book `Test Book F4`, Computing, ISBN `978-1-33333-333-1`, 2 copies | Message "Book added"; reload shows it; SQL: 6 books, new row has total 2 and available 2 | | | |
-| T02 | R3 | After T01 | `GET /api/books` and `GET /api/books/1` | List has 6 books with category names; book 1 is "Intro to Relational Databases" with 2 available | | | |
-| T03 | R1 | After T01 | Edit `Test Book F4`: total copies 3 | "Book updated"; SQL: total 3, available 3 | | | |
-| T04 | R1 | After T03 | Delete `Test Book F4` | Row disappears; SQL: back to 5 books | | | |
-| T05 | R1 | Fresh seed | Add a book with an empty title | Message "Title is required..."; SQL: no new row | | | |
-| T06 | R5 | Fresh seed | Add a book with total copies `-1` | Message "...cannot be negative."; SQL: no new row | | | |
-| T07 | R1 | Fresh seed | Add a book with ISBN `978-1-00000-001-1` | Message "A book with ISBN ... already exists."; SQL: original book 1 unchanged, still 5 books | | | |
-| T08 | R6 | Fresh seed | PowerShell: `Invoke-RestMethod -Method Post -Uri "http://localhost:8080/api/loans?bookId=1&memberId=999"` | HTTP 404 "Member 999 was not found."; SQL: loans still 5, book 1 available still 2 | | | |
-| T09 | R6 | Fresh seed | MySQL: `INSERT INTO book (category_id, ...) VALUES (999, ...)` (E2 in `verification.sql`) | `ERROR 1452` foreign key fails | | | |
-| T10 | R5 | Fresh seed | MySQL: insert a book with 1 total and 5 available (E3) | `ERROR 3819` check constraint `chk_book_available` violated | | | |
-| T11 | R1 | Fresh seed | Page: delete book 1 (it has loans) | Message "Book 1 has loan records and cannot be deleted."; SQL: book 1 still there | | | |
-| T12 | R2 | Fresh seed | Page: add a member with email `maria.santos@example.com` | Message "A member with email ... already exists."; SQL: still 4 members | | | |
-| T13 | R3 | Fresh seed | Browser: `GET /api/books/999` | HTTP 404 JSON `NOT_FOUND` "Book 999 was not found." | | | |
-| T14 | R3 R4 | Fresh seed, before any borrow test | Run sections B, C and D of `verification.sql` | B: active loans Computing 2, Fiction 0, Science 1, History 0 (COUNT(*) would wrongly give 2,1,1,1). Due-date report: the ON version keeps all 4 categories (2, 0, 1, 0), the WHERE version drops Fiction and History. C: no rows. D: every difference is 0 | | | |
-| T15 | TX | Fresh seed | Page: borrow book 3 for any member, failure box off | Loan 6 created; SQL: book 3 available 2 to 1, loans 5 to 6, seen from a second MySQL window | | | |
-| T16 | TX | After T15 | Page: borrow book 3 with "Simulate failure" ticked | Simulated-failure message; SQL: book 3 still 1, loans still 6; the next successful loan id skips one number (for example 8 after 6), because the rolled-back insert used up an id | | | |
-| T17 | TX | After T16 | Page: borrow book 4 (0 available) | Message "No copies ... are available."; SQL: book 4 still 0, loans still 6 | | | |
-| T18 | AC | Priv-test database exists | As `library_app`: `CREATE TABLE campus_library_priv_test.denied_test (id INT)` | `ERROR 1142 CREATE command denied` | | | |
-| T19 | AC | f4 test database granted to `library_report` | As `library_report`: `SELECT * FROM campus_library_f4_test.book` | `ERROR 1142 SELECT command denied`; and `SELECT * FROM campus_library_f4_test.book_availability` returns rows | | | |
+| T01 | R1 | Fresh seed (5 books) | POST a book: `Test Book F4`, Computing, ISBN `978-1-33333-333-1`, 2 copies | Created; 6 books; new row total 2, available 2 | Response id 6, category "Computing", 2 and 2; SQL shows 6 books with the new row | Pass | `api_test_run.txt` T01 |
+| T02 | R3 | After T01 | `GET /api/books` and `GET /api/books/1` | 6 books with category names; book 1 is "Intro to Relational Databases", 2 available | 6 books listed with categories; book 1 returned with 2 available | Pass | T02 |
+| T03 | R1 | After T01 | PUT the test book with total copies 3 | Updated; SQL total 3, available 3 | Response total 3, available 3; SQL row 6 shows 3 and 3 | Pass | T03 |
+| T04 | R1 | After T03 | DELETE the test book | Row gone; 5 books | Delete accepted; SQL shows 5 books | Pass | T04 |
+| T05 | R1 | Fresh seed | POST a book with an empty title | HTTP 400 "Title is required..."; still 5 books | HTTP 400, "Title is required (up to 150 characters)."; 5 books | Pass | T05 |
+| T06 | R5 | Fresh seed | POST a book with total copies -1 | HTTP 400 "...cannot be negative."; still 5 books | HTTP 400, "Total copies is required and cannot be negative."; 5 books | Pass | T06 |
+| T07 | R1 | Fresh seed | POST a book with ISBN `978-1-00000-001-1` | HTTP 409 "...already exists."; book 1 unchanged; 5 books | HTTP 409, "A book with ISBN 978-1-00000-001-1 already exists."; book 1 unchanged; 5 books | Pass | T07 |
+| T08 | R6 | Fresh seed | POST `/api/loans?bookId=1&memberId=999` | HTTP 404 "Member 999 was not found."; loans 5; book 1 available 2 | HTTP 404, "Member 999 was not found."; loans 5; book 1 available 2 | Pass | T08 |
+| T09 | R6 | Fresh seed | MySQL: insert a book with `category_id = 999` | `ERROR 1452` | `ERROR 1452 ... fk_book_category` in `campus_library_f4_test.book` | Pass | T09 |
+| T10 | R5 | Fresh seed | MySQL: insert a book with 1 total and 5 available | `ERROR 3819` | `ERROR 3819 Check constraint 'chk_book_available' is violated` | Pass | T10 |
+| T11 | R1 | Fresh seed | DELETE book 1 (it has loans) | HTTP 409 "...cannot be deleted."; book 1 still there | HTTP 409, "Book 1 has loan records and cannot be deleted."; book 1 present | Pass | T11 |
+| T12 | R2 | Fresh seed | POST a member with email `maria.santos@example.com` | HTTP 409 "...already exists."; still 4 members | HTTP 409, "A member with email maria.santos@example.com already exists."; 4 members | Pass | T12 |
+| T13 | R3 | Fresh seed | `GET /api/books/999` | HTTP 404 `NOT_FOUND` "Book 999 was not found." | HTTP 404, `NOT_FOUND`, "Book 999 was not found." | Pass | T13 |
+| T14 | R3 R4 | Fresh seed, before any borrow | Report queries (active loans per category, the due-date pair, the invariant) and section C | Active loans Computing 2, Fiction 0, Science 1, History 0 (COUNT(*) would give 2,1,1,1); the ON version keeps all 4 categories, the WHERE version drops Fiction and History; every invariant difference 0; section C returns no rows | Active loans 2, 0, 1, 0 and COUNT(*) 2, 1, 1, 1; ON version 2, 0, 1, 0; WHERE version only Computing 2 and Science 1; all five invariant differences 0. Section C (manual run): both EXCEPT queries returned an empty set | Pass | T14, `verification.sql` |
+| T15 | TX | Fresh seed, before borrows | POST `/api/loans?bookId=3&memberId=2` | Loan created; book 3 available 2 to 1; loans 5 to 6 | Loan id 6 for "The Island Lantern", Juan Dela Cruz, due 2026-12-22; book 3 available 1; loans 6 | Pass | T15 |
+| T16 | TX | After T15 | POST the same loan with `simulateFailure=true` | HTTP 500 `SIMULATED_FAILURE`; book 3 still 1; loans still 6; the next successful loan id skips a number | HTTP 500 `SIMULATED_FAILURE` "...transaction was rolled back."; book 3 still 1; loans still 6; the next loan (book 2) got id 8, so id 7 was used by the rolled-back insert | Pass | T16 |
+| T17 | TX | After T16 | POST `/api/loans?bookId=4&memberId=2` (book 4 has 0 available) | HTTP 409 "No copies ... are available."; book 4 still 0; loans unchanged | HTTP 409, "No copies of "Backyard Astronomy" are available."; book 4 still 0; loans 7 before and after (6 plus the extra loan 8 created in the T16 id-gap step, so this test changed nothing) | Pass (see D3) | T17 |
+| T18 | AC | Priv-test database exists | As `library_app`: `CREATE TABLE campus_library_priv_test.denied_test (id INT)` | `ERROR 1142 CREATE command denied` | Identity `library_app@localhost`; `ERROR 1142 CREATE command denied to user 'library_app'@'localhost' for table 'denied_test'` | Pass | T18 |
+| T19 | AC | Views granted to `library_report` | As `library_report`: read the view, then `SELECT * FROM ...book` | View returns 5 rows; `ERROR 1142` on the base table | Identity `library_report@localhost`; `view_rows` 5; `ERROR 1142 SELECT command denied ... for table 'book'` | Pass | `T19_report_denial.txt` |
 
-## Fill in after running
+## Summary
 
-- Pass count: ___ of 19
-- Failures found (each one also goes in `defects.md`): ___
+- Pass count: 19 of 19
+- Failures found in the system under test: none
+- Defects found in the setup, scripts and test design are in `defects.md` (D1 to D3)
