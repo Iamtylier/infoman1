@@ -1,0 +1,15 @@
+RESTORED API VERIFICATION
+
+BOOKS (5)
+ID: 1 | Title: Intro to Relational Databases | Available: 2
+ID: 2 | Title: Practical SQL Basics | Available: 1
+ID: 3 | Title: The Island Lantern | Available: 2
+ID: 4 | Title: Backyard Astronomy | Available: 0
+ID: 5 | Title: Stories of the Archipelago | Available: 2
+
+LOANS (5)
+ID: 1 | Book: Intro to Relational Databases | Member: Maria Santos
+ID: 2 | Book: Practical SQL Basics | Member: Juan Dela Cruz
+ID: 3 | Book: Backyard Astronomy | Member: Ana Reyes
+ID: 4 | Book: The Island Lantern | Member: Maria Santos
+ID: 5 | Book: Intro to Relational Databases | Member: Carlo Mendoza

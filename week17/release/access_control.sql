@@ -19,6 +19,8 @@ GRANT SELECT ON <DB_NAME>.category TO 'library_app'@'localhost';
 GRANT SELECT, INSERT, UPDATE, DELETE ON <DB_NAME>.book TO 'library_app'@'localhost';
 GRANT SELECT, INSERT, UPDATE, DELETE ON <DB_NAME>.member TO 'library_app'@'localhost';
 GRANT SELECT, INSERT ON <DB_NAME>.loan TO 'library_app'@'localhost';
+GRANT SELECT ON <DB_NAME>.book_availability TO 'library_app'@'localhost';
+GRANT SELECT ON <DB_NAME>.loan_details TO 'library_app'@'localhost';
 
 GRANT SELECT ON <DB_NAME>.book_availability TO 'library_report'@'localhost';
 

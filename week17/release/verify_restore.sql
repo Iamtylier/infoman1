@@ -34,4 +34,4 @@ UNION ALL SELECT 'target', id, title, total_copies, available_copies FROM campus
 -- INSERT INTO campus_library_restore_check.book (category_id, title, author, isbn, total_copies, available_copies)
 --   VALUES (1, 'Too Many Copies', 'Nobody', '978-1-99999-998-2', 1, 5);                                -- expect ERROR 3819
 -- INSERT INTO campus_library_restore_check.book (category_id, title, author, isbn, total_copies, available_copies)
---   VALUES (999, 'Ghost Book', 'Nobody', '978-1-99999-999-9', 1, 1);                                   -- expect ERROR 1452
+--   VALUES (999, 'Ghost Book', 'Nobody', '978-1-99999-999-9', 1, 1);                                   -- expect ERROR 1452C:/Users/PC/infoman1/week17/release/verify_restore.sql;
