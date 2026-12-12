@@ -1,0 +1,10 @@
+
+id fullName       email                    
+-- --------       -----                    
+ 1 Maria Santos   maria.santos@example.com 
+ 2 Juan Dela Cruz juan.delacruz@example.com
+ 3 Ana Reyes      ana.reyes@example.com    
+ 4 Carlo Mendoza  carlo.mendoza@example.com
+
+
+

@@ -1,0 +1,11 @@
+
+id bookTitle                     memberName    
+-- ---------                     ----------    
+ 1 Intro to Relational Databases Maria Santos  
+ 2 Practical SQL Basics          Juan Dela Cruz
+ 3 Backyard Astronomy            Ana Reyes     
+ 4 The Island Lantern            Maria Santos  
+ 5 Intro to Relational Databases Carlo Mendoza 
+
+
+

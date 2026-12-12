@@ -1,0 +1,11 @@
+
+id title                         availableCopies
+-- -----                         ---------------
+ 1 Intro to Relational Databases               2
+ 2 Practical SQL Basics                        1
+ 3 The Island Lantern                          2
+ 4 Backyard Astronomy                          0
+ 5 Stories of the Archipelago                  2
+
+
+
